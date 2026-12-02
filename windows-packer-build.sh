@@ -1,4 +1,8 @@
-#!/bin/bash
-/usr/bin/packer init -var-file=./windows-packer-install-sensitive.auto.pkrvars.hcl .
-/usr/bin/packer validate -var-file=./windows-packer-install-sensitive.auto.pkrvars.hcl .
-/usr/bin/packer build -force -var-file=./windows-packer-install-sensitive.auto.pkrvars.hcl .
+#!/usr/bin/env sh
+set -eu
+dir=$(dirname "$0")
+# Windows wants three character classes in a password; the fixed suffix guarantees them.
+PKR_VAR_build_passwd_local="$(openssl rand -base64 24)aA1"
+export PKR_VAR_build_passwd_local
+packer init "$dir"
+packer build -force -warn-on-undeclared-var "$@" "$dir"

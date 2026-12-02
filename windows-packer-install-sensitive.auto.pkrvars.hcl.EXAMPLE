@@ -1,33 +1,18 @@
-/*
-    DESCRIPTION:
-    Build account variables used for all builds.
-    - Variables are passed to and used by guest operating system configuration files (e.g., ks.cfg, autounattend.xml).
-    - Variables are passed to and used by configuration scripts.
-*/
+// Copy in windows-packer-install-sensitive.auto.pkrvars.hcl, or set as Packer environment variables.
+proxmox_url    = "https://pve.example.cloud:8006/api2/json"
+proxmox_user   = "packer@pve!build"
+proxmox_apikey = "00000000-0000-0000-0000-000000000000"
+proxmox_node   = "pve1"
 
-// Default Account Credentials
-build_passwd             = "B9g4CSFbq6@kpB" // Administrator account password
-service_user             = "SERVICE_USER"   // WinRM username for the local admin user to be provisioned
-service_passwd           = "5ue6t2xkHE@Fhr" // Super secure password for lcoal admin user
+storage_pool     = "local-lvm"
+iso_storage_pool = "local"
+vlan_tag         = ""
 
-/*
-    DESCRIPTION:
-    Proxmox WebUI variables used for Linux builds. 
-    - Variables are use by the source blocks.
-*/
-
-//Proxmox Credentials
-proxmox_host             = "10.x.x.x"
-proxmox_url              = "https://prox.turnerservices.cloud/api2/json"
-proxmox_node             = "PROXMOXNODE"
-proxmox_user             = "root@pam!APIKEY"
-proxmox_apikey           = "XXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXX"
-
-// VM Config - if required, defaults to nothing
-vlan_tag                 = ""
-
-// Optional Override for path to Ansible playbook (assumes you're starting at top level directory on your Git repo)
-// ansible_provisioner_playbook_path = ""
-// Optional override on a different ISO location
-// windows_boot_iso_path = "local:iso/WindowsServer2025_x64_en-us.iso"
-// windows_virtio_iso_path = "local:iso/virtio-win.iso"
+// Optional overrides, shown with their defaults.
+// insecure_skip_tls_verify = true
+// vm_id                    = 996
+// vm_name                  = "windows-base-image"
+// bridge                   = "vmbr0"
+// cores                    = 2
+// memory                   = 4096
+// disk_size                = "40G"

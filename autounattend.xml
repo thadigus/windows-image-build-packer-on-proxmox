@@ -115,8 +115,8 @@
             <FirstLogonCommands>
                 <SynchronousCommand wcm:action="add">
                     <Order>1</Order>
-                    <CommandLine>powershell -ExecutionPolicy Bypass -File E:\setup.ps1</CommandLine>
-                    <Description>Enable WinRM service</Description>
+                    <CommandLine>cmd /c for %d in (D E F G H) do if exist %d:\setup.ps1 powershell -ExecutionPolicy Bypass -File %d:\setup.ps1</CommandLine>
+                    <Description>Install the VirtIO drivers and open WinRM over HTTPS</Description>
                     <RequiresUserInput>true</RequiresUserInput>
                 </SynchronousCommand>
             </FirstLogonCommands>
