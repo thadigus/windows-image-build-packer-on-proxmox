@@ -213,7 +213,7 @@ build {
 
   # Removes the components the updates superseded, so clones don't copy them. The updates can't be uninstalled afterwards.
   provisioner "powershell" {
-    inline = ["dism.exe /Online /Quiet /Cleanup-Image /StartComponentCleanup /ResetBase; if ($LASTEXITCODE) { throw \"DISM cleanup exited with $LASTEXITCODE\" }"]
+    inline = ["dism.exe /Online /Quiet /NoRestart /Cleanup-Image /StartComponentCleanup /ResetBase; if ($LASTEXITCODE) { throw \"DISM cleanup exited with $LASTEXITCODE\" }"]
   }
 
   provisioner "powershell" {
