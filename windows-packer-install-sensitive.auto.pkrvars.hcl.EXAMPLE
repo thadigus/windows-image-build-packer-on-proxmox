@@ -16,3 +16,6 @@ vlan_tag         = ""
 // cores                    = 2
 // memory                   = 4096
 // disk_size                = "40G"
+
+// Optional, the Proxmox resource pool to create the VM in.
+// pool = "templates"

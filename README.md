@@ -41,6 +41,9 @@ vlan_tag         = ""
 // cores                    = 2
 // memory                   = 4096
 // disk_size                = "40G"
+
+// Optional, the Proxmox resource pool to create the VM in.
+// pool = "templates"
 ```
 
 A sample of the answer file can be found at `autounattend.xml` in this repo.
