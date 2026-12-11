@@ -87,6 +87,11 @@ variable "disk_size" {
   default = "40G"
 }
 
+variable "cloudbase_init_user" {
+  type    = string
+  default = "Administrator"
+}
+
 variable "build_passwd_local" {
   type      = string
   sensitive = true
@@ -228,11 +233,25 @@ build {
       "$msi = \"$env:TEMP\\cloudbase-init.msi\"",
       "Invoke-WebRequest -UseBasicParsing -OutFile $msi -Uri https://github.com/cloudbase/cloudbase-init/releases/download/${local.cloudbase_init_version}/CloudbaseInitSetup_${replace(local.cloudbase_init_version, ".", "_")}_x64.msi",
       "if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne '${local.cloudbase_init_checksum}') { throw 'cloudbase-init checksum mismatch' }",
-      "$p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList \"/i $msi /qn /norestart USERNAME=Administrator RUN_SERVICE_AS_LOCAL_SYSTEM=1\"",
+      "$p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList \"/i $msi /qn /norestart USERNAME=${var.cloudbase_init_user} RUN_SERVICE_AS_LOCAL_SYSTEM=1\"",
       "if ($p.ExitCode -ne 0) { throw \"cloudbase-init install exited with $($p.ExitCode)\" }",
       # Clones read only the Proxmox config drive, keep the password it sets instead of changing it at first logon,
       # and don't ask cloudbase.it for a newer version on every boot. The last check_latest_version line wins.
       "Add-Content \"${local.cloudbase_init_dir}\\conf\\cloudbase-init.conf\" '', 'metadata_services=cloudbaseinit.metadata.services.configdrive.ConfigDriveService', 'first_logon_behaviour=no', 'check_latest_version=false'",
+    ]
+  }
+
+  provisioner "powershell" {
+    inline = [
+      "$ErrorActionPreference = 'Stop'",
+      "Start-Service sshd",
+      "Stop-Service sshd",
+      "Remove-Item \"$env:ProgramData\\ssh\\ssh_host_*\"",
+      "$config = \"$env:ProgramData\\ssh\\sshd_config\"",
+      "(Get-Content $config) -replace '^(Match Group administrators|\\s+AuthorizedKeysFile __PROGRAMDATA__/ssh/administrators_authorized_keys)$', '#$1' | Set-Content -Encoding ascii $config",
+      "if (Select-String -Path $config -Pattern '^Match ' -Quiet) { throw 'sshd_config still has a Match block' }",
+      "Set-Service sshd -StartupType Automatic",
+      "Set-NetFirewallRule -Name OpenSSH-Server-In-TCP -Profile Any",
     ]
   }
 
